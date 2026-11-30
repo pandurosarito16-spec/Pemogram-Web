@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <!-- Menghubungkan CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main>
+        <!-- Menampilkan form login -->
+        <section id="login">
+            <h2>Masuk</h2>
+
+            <form id="form-login">
+                <input id="username" name="username" placeholder="Username" required>
+                <input id="password" name="password" type="password"
+                       placeholder="Password" required>
+
+                <!-- Pilihan menyimpan token di localStorage -->
+                <label><input type="checkbox" id="ingat" name="ingat"> Ingat saya</label>
+
+                <button type="submit">Masuk</button>
+            </form>
+
+            <!-- Pesan error atau status login -->
+            <p id="pesan"></p>
+        </section>
+    </main>
+
+
+    <!-- Menghubungkan JavaScript autentikasi -->
+    <script src="auth.js"></script>
+    <script>
+        // Pengguna yang sudah login langsung diarahkan ke halaman utama
+        if (sudahLogin()) location.replace("index.html");
+
+        // Menampilkan pesan jika sesi berakhir
+        const params = new URLSearchParams(location.search);
+        if (params.get("sesi") === "habis") {
+            document.querySelector("#pesan").textContent = "Sesi berakhir, silakan masuk lagi.";
+        }
+
+        document.querySelector("#form-login").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const pesan = document.querySelector("#pesan");
+            const tombol = e.target.querySelector("button");
+
+            tombol.disabled = true;          // cegah kirim dua kali
+            pesan.textContent = "Memproses...";
+
+            try {
+                await login(e.target.username.value.trim(), e.target.password.value,
+                    e.target.ingat.checked);
+                location.href = "index.html";
+            } catch (err) {
+                pesan.textContent = err.message;
+                tombol.disabled = false;
+            }
+        });
+    </script>
+
+</body>
+</html>
